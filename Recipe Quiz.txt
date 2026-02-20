@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Resep Dessert · Bahan & Cara</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #fff8f0 0%, #f9e5d2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 40px;
+            padding: 30px 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            border: 1px solid #ffddbb;
+        }
+        .header h1 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #b44b3c, #c97b5e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+        .header p {
+            color: #7b4f3a;
+            font-size: 1.2rem;
+        }
+        .timer-container {
+            background: #fff0e0;
+            border-radius: 60px;
+            padding: 16px 24px;
+            margin: 30px 0 25px;
+            border: 1px solid #eecbad;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .progress {
+            background: #d9b594;
+            padding: 6px 20px;
+            border-radius: 40px;
+            color: #2d1f14;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+        .timer {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #a63c2c;
+            background: #ffe7d4;
+            padding: 4px 24px;
+            border-radius: 50px;
+            letter-spacing: 2px;
+        }
+        .question {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #341f14;
+            margin-bottom: 25px;
+            line-height: 1.4;
+            border-left: 6px solid #d47b5a;
+            padding-left: 20px;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+            margin: 20px 0;
+        }
+        .option {
+            background: white;
+            border: 2px solid #fadbc8;
+            border-radius: 60px;
+            padding: 18px 22px;
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: #442e21;
+            box-shadow: 0 4px 8px #f3d5bf;
+            transition: 0.2s;
+            cursor: pointer;
+            text-align: center;
+        }
+        .option:hover {
+            background: #fee8d8;
+            border-color: #c28566;
+        }
+        .option.selected {
+            background: #c28566;
+            color: white;
+            border-color: #9e6042;
+        }
+        .option.correct {
+            background: #2e9a6e;
+            color: white;
+            border-color: #1d6b4a;
+        }
+        .option.incorrect {
+            background: #c05242;
+            color: white;
+            border-color: #9a3426;
+        }
+        .btn-container {
+            display: flex;
+            gap: 18px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            flex: 1 1 200px;
+            padding: 18px 16px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            background: #d47b5a;
+            color: white;
+            transition: 0.2s;
+            box-shadow: 0 6px 0 #97573c;
+            cursor: pointer;
+        }
+        .btn:hover:not(:disabled) { 
+            background: #c46a48; 
+            transform: translateY(-2px); 
+            box-shadow: 0 8px 0 #97573c; 
+        }
+        .btn:disabled { 
+            opacity: 0.45; 
+            box-shadow: 0 4px 0 #7a5a47; 
+            background: #b6a086; 
+            cursor: not-allowed; 
+        }
+        .btn-next { 
+            background: #5f8b7a; 
+            box-shadow: 0 6px 0 #2f5a4a; 
+        }
+        .btn-next:hover:not(:disabled) { 
+            background: #4d7865; 
+        }
+        .result-container {
+            display: none;
+        }
+        .score {
+            font-size: 2.5rem;
+            background: #f5d7c1;
+            border-radius: 60px;
+            padding: 20px;
+            color: #2e4b3f;
+            font-weight: 700;
+        }
+        .answers {
+            max-height: 470px;
+            overflow-y: auto;
+            background: #faf0e6;
+            border-radius: 30px;
+            padding: 15px;
+        }
+        .answer-item {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 8px solid #d68b67;
+        }
+        .restart-btn { 
+            background: #bf7b5a; 
+            box-shadow: 0 6px 0 #794f38; 
+            width: 100%; 
+            margin-top: 30px; 
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🧁 KUIS BAHAN & CARA</h1>
+        <p>5 dessert legendaris · 12 pertanyaan (bahan lebih banyak)</p>
+    </div>
+    <div class="timer-container">
+        <div class="progress">Soal <span id="current-question">1</span>/12</div>
+        <div class="timer"><span id="time">01:00</span></div>
+    </div>
+
+    <div id="quiz-container">
+        <div class="question-container">
+            <div class="question" id="question">Memuat pertanyaan...</div>
+            <div class="options" id="options"></div>
+        </div>
+        <div class="btn-container">
+            <button class="btn" id="submit-btn" disabled>✅ Submit jawaban</button>
+            <button class="btn btn-next" id="next-btn" disabled>⏩ Lanjut</button>
+        </div>
+    </div>
+
+    <div id="result-container" class="result-container">
+        <h2 style="color:#422c1e;">🍽️ Hasil Kuis Resep</h2>
+        <div class="score">Skor <span id="score">0</span>/12</div>
+        <div class="answers" id="answers"></div>
+        <button class="btn restart-btn" id="restart-btn">🔄 Ulangi kuis</button>
+    </div>
+</div>
+
+<script>
+(function() {
+    // ==================== RESEP & PERTANYAAN ====================
+    const questionPool = [
+        // Bahan (8 pertanyaan)
+        { 
+            text: "Strawberry shortcake cake menggunakan bahan pengembang apa?", 
+            options: ["Baking soda", "Baking powder", "Ragi", "Air soda"], 
+            answer: "Baking powder" 
+        },
+        { 
+            text: "Manakah yang BUKAN bahan untuk French macarons?", 
+            options: ["Almond flour", "Cream of tartar", "Mentega (butter)", "Gula halus"], 
+            answer: "Mentega (butter)" 
+        },
+        { 
+            text: "Tarte Tatin membutuhkan jenis apel yang keras, seperti?", 
+            options: ["Granny Smith", "Apel manalagi", "Apel fuji", "Apel merah"], 
+            answer: "Granny Smith" 
+        },
+        { 
+            text: "Bahan utama lapisan meringue Baked Alaska adalah?", 
+            options: ["Putih telur + gula", "Kuning telur + gula", "Susu + maizena", "Krim kocok"], 
+            answer: "Putih telur + gula" 
+        },
+        { 
+            text: "Mille-feuille menggunakan dua jenis krim. Apa saja?", 
+            options: ["Pastry cream & whipped cream", "Buttercream & ganache", "Mascarpone & custard", "Cream cheese & susu"], 
+            answer: "Pastry cream & whipped cream" 
+        },
+        { 
+            text: "Manakah yang termasuk bahan isian strawberry shortcake?", 
+            options: ["Stroberi segar + gula + maizena", "Stroberi + coklat", "Stroberi + susu", "Selai stroberi instan"], 
+            answer: "Stroberi segar + gula + maizena" 
+        },
+        { 
+            text: "Bahan mana yang digunakan untuk membuat icing Mille-feuille?", 
+            options: ["Gula halus + susu + coklat leleh", "Putih telur + gula", "Cream cheese", "Madu + butter"], 
+            answer: "Gula halus + susu + coklat leleh" 
+        },
+        { 
+            text: "Apa bahan pengikat dalam pastry cream (Mille-feuille)?", 
+            options: ["Cornstarch (maizena)", "Tepung terigu", "Agar-agar", "Telur saja"], 
+            answer: "Cornstarch (maizena)" 
+        },
+        // Prosedur (4 pertanyaan)
+        { 
+            text: "Langkah pertama Tarte Tatin setelah menyiapkan apel?", 
+            options: ["Lelehkan gula jadi karamel", "Oles butter di pastry", "Panggang apel", "Tata apel di loyang"], 
+            answer: "Lelehkan gula jadi karamel" 
+        },
+        { 
+            text: "Bagaimana cara menyusun lapisan Mille-feuille?", 
+            options: ["pastry→cream→pastry→cream→pastry icing", "cream→pastry→cream→pastry", "pastry→cream→cream→pastry", "pastry icing→cream→pastry"], 
+            answer: "pastry→cream→pastry→cream→pastry icing" 
+        },
+        { 
+            text: "Mengapa macaron harus diistirahatkan sebelum dipanggang?", 
+            options: ["Membentuk kulit (skin)", "Mengembang sempurna", "Agar tidak retak", "Warnanya keluar"], 
+            answer: "Membentuk kulit (skin)" 
+        },
+        { 
+            text: "Setelah mengoles es krim di Baked Alaska, apa langkah berikut?", 
+            options: ["Bekukan hingga keras", "Langsung tutup meringue", "Panggang", "Hias dengan coklat"], 
+            answer: "Bekukan hingga keras" 
+        }
+    ];
+
+    // Elemen DOM
+    const quizContainer = document.getElementById('quiz-container');
+    const resultContainer = document.getElementById('result-container');
+    const questionEl = document.getElementById('question');
+    const optionsEl = document.getElementById('options');
+    const submitBtn = document.getElementById('submit-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const currQSpan = document.getElementById('current-question');
+    const timeSpan = document.getElementById('time');
+    const scoreSpan = document.getElementById('score');
+    const answersDiv = document.getElementById('answers');
+    const restartBtn = document.getElementById('restart-btn');
+
+    // State global
+    let activeQuestions = [];
+    let currentIdx = 0;
+    let score = 0;
+    let timer;
+    let timeLeft = 60;
+    let selectedOptionText = null;
+    let userAnswers = [];
+    let answerSubmitted = false;
+
+    // Fungsi untuk mengacak pertanyaan
+    function getRandomQuestions() {
+        return [...questionPool].sort(() => Math.random() - 0.5);
+    }
+
+    // Tampilkan pertanyaan
+    function showQuestion() {
+        // Reset state
+        selectedOptionText = null;
+        answerSubmitted = false;
+        submitBtn.disabled = true;
+        nextBtn.disabled = true;
+        optionsEl.innerHTML = '';
+
+        const q = activeQuestions[currentIdx];
+        currQSpan.textContent = currentIdx + 1;
+        questionEl.textContent = q.text;
+
+        // Buat pilihan jawaban
+        q.options.forEach(opt => {
+            const btn = document.createElement('div');
+            btn.className = 'option';
+            btn.textContent = opt;
+            btn.onclick = function() {
+                if (answerSubmitted) return;
+                document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+                btn.classList.add('selected');
+                selectedOptionText = opt;
+                submitBtn.disabled = false;
+            };
+            optionsEl.appendChild(btn);
+        });
+
+        // Restore jawaban jika sudah ada
+        if (userAnswers[currentIdx] !== undefined) {
+            const opts = document.querySelectorAll('.option');
+            opts.forEach(opt => {
+                if (opt.textContent === userAnswers[currentIdx]) {
+                    opt.classList.add('selected');
+                    selectedOptionText = opt.textContent;
+                    submitBtn.disabled = false;
+                }
+            });
+        }
+    }
+
+    // Submit jawaban
+    function submitAnswer() {
+        if (!selectedOptionText || answerSubmitted) return;
+
+        answerSubmitted = true;
+        submitBtn.disabled = true;
+        nextBtn.disabled = false;
+
+        const currentQ = activeQuestions[currentIdx];
+        const isCorrect = (selectedOptionText === currentQ.answer);
+        userAnswers[currentIdx] = selectedOptionText;
+
+        // Tandai jawaban benar/salah
+        const allOpts = document.querySelectorAll('.option');
+        allOpts.forEach(opt => {
+            if (opt.textContent === currentQ.answer) opt.classList.add('correct');
+            if (opt.textContent === selectedOptionText && !isCorrect) opt.classList.add('incorrect');
+        });
+
+        if (isCorrect) score++;
+    }
+
+    // Update timer
+    function updateTimerDisplay() {
+        const m = Math.floor(timeLeft / 60);
+        const s = timeLeft % 60;
+        timeSpan.textContent = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+    }
+
+    // Mulai timer
+    function startTimer() {
+        updateTimerDisplay();
+        timer = setInterval(() => {
+            timeLeft--;
+            updateTimerDisplay();
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                endQuiz();
+            }
+        }, 1000);
+    }
+
+    // Akhiri kuis
+    function endQuiz() {
+        clearInterval(timer);
+        while (userAnswers.length < activeQuestions.length) userAnswers.push(null);
+        
+        // Tampilkan hasil
+        quizContainer.style.display = 'none';
+        resultContainer.style.display = 'block';
+        scoreSpan.textContent = score;
+
+        answersDiv.innerHTML = '';
+        activeQuestions.forEach((q, idx) => {
+            const userAns = userAnswers[idx] || 'Tidak dijawab';
+            const correct = q.answer;
+            const benar = (userAns === correct);
+            const item = document.createElement('div');
+            item.className = 'answer-item';
+            item.innerHTML = `
+                <div style="font-weight:700;">${idx+1}. ${q.text}</div>
+                <div>Jawabanmu: <span style="background:#ffe5d5; padding:2px 12px; border-radius:30px;">${userAns}</span></div>
+                <div>Seharusnya: <span style="background:#dff0e0; padding:2px 12px; border-radius:30px;">${correct}</span></div>
+                <div style="margin-top:8px; padding:5px; border-radius:30px; background:${benar ? '#b8e0c2' : '#ffd9d4'}; color:${benar ? '#1b4e2b' : '#a13024'};">
+                    ${benar ? '✔ Benar' : '✘ Salah'}
+                </div>
+            `;
+            answersDiv.appendChild(item);
+        });
+    }
+
+    // Inisialisasi kuis
+    function initQuiz() {
+        activeQuestions = getRandomQuestions().slice(0, 12);
+        currentIdx = 0;
+        score = 0;
+        timeLeft = 60;
+        userAnswers = [];
+        answerSubmitted = false;
+
+        quizContainer.style.display = 'block';
+        resultContainer.style.display = 'none';
+        
+        clearInterval(timer);
+        startTimer();
+        showQuestion();
+    }
+
+    // Event listeners
+    submitBtn.onclick = submitAnswer;
+    
+    nextBtn.onclick = function() {
+        currentIdx++;
+        if (currentIdx < activeQuestions.length) {
+            showQuestion();
+        } else {
+            endQuiz();
+        }
+    };
+    
+    restartBtn.onclick = initQuiz;
+
+    // Jalankan kuis
+    initQuiz();
+})();
+</script>
+</body>
+</html>
